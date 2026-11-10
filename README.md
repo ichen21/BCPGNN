@@ -1,4 +1,4 @@
-# Deep Sets-Augmented Graph Neural Networks for Block Copolymer Free Energy Prediction (`BCPGNN`)
+# Hierarchial Graph Neural Networks for Variable-Architecture Block Copolymers (`BCPGNN`)
 
 This repository contains the official dataset, PyTorch Geometric model implementation, hyperparameter optimization (HPO) and training suite, latent manifold probing scripts, and axiomatic feature attribution pipeline for predicting single-chain excess free energies ($\Delta F$) across arbitrary nonlinear and multi-component block copolymers (BCPs).
 

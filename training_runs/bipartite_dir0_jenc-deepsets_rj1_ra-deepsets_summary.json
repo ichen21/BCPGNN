@@ -1,0 +1,31 @@
+{
+  "cell": {
+    "view": "bipartite",
+    "directed": false,
+    "junction_encoder": "deepsets",
+    "readout_junctions": true,
+    "readout_alpha_mode": "deepsets"
+  },
+  "best_params": {
+    "hidden": 320,
+    "block_enc_hidden": 256,
+    "block_enc_layers": 2,
+    "n_mp_layers": 4,
+    "msg_hidden": 64,
+    "msg_layers": 1,
+    "update_layers": 1,
+    "readout_hidden": 64,
+    "readout_layers": 1,
+    "act": "gelu",
+    "dropout": 0.1828793347116372,
+    "lr": 0.001,
+    "weight_decay": 9.161106675239491e-05,
+    "batch_size": 32,
+    "loss": "huber05"
+  },
+  "best_val_mse": 3.4368040561676025,
+  "train_R2": 0.9950033980421722,
+  "train_MSE": 0.19640226662158966,
+  "test_R2": 0.912644237279892,
+  "test_MSE": 2.7553060054779053
+}

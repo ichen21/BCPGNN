@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.db
+*.out
+*.pptx
+manuscript.tex
+references.bib
+arxiv.sty

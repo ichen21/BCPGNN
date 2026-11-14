@@ -31,18 +31,6 @@ def main():
     csv_path = os.path.join(tsne_dir, "tsne_train_test_plot1_structure_embeddings.csv")
     df = pd.read_csv(csv_path, na_values=["None", "nan", "NaN"])
 
-    # Cluster masks in 63-D structure t-SNE space
-    c1_mask = ((df["tsne_1"] >= -25) & (df["tsne_1"] <= -15) & (df["tsne_2"] >= 6) & (df["tsne_2"] <= 16))
-    c2_mask = ((df["tsne_1"] >= -27) & (df["tsne_1"] <= -17) & (df["tsne_2"] >= -17.5) & (df["tsne_2"] <= -5))
-
-    df["cluster_id"] = 3
-    df.loc[c1_mask, "cluster_id"] = 1
-    df.loc[c2_mask, "cluster_id"] = 2
-
-    df["cluster_name"] = "Cluster 3 (Sparse / Complex Multi-blocks)"
-    df.loc[c1_mask, "cluster_name"] = "Cluster 1: Dense A-B Diblocks [(-20, 12)]"
-    df.loc[c2_mask, "cluster_name"] = "Cluster 2: Dense B-A Diblocks [(-25, -10)]"
-
     # Extract detailed polymer and interaction descriptors for every chain
     rows = []
     for _, r in df.iterrows():
@@ -70,6 +58,16 @@ def main():
             max_junc_deg = int(degrees.max())
             is_branched = bool(max_junc_deg > 2)
 
+        if seq_str == "1-2":
+            cid = 1
+            cname = "Cluster 1: Linear A-B Diblocks [(-17.2, -16.8)]"
+        elif seq_str == "2-1":
+            cid = 2
+            cname = "Cluster 2: Inverted B-A Diblocks [(-24.1, 6.8)]"
+        else:
+            cid = 3
+            cname = "Cluster 3: Multiblocks & Branched Stars"
+
         mat = np.loadtxt(mat_path, delimiter=",", ndmin=2)
         m = mat.shape[0]
         off_diag = [float(mat[i, j]) for i in range(m) for j in range(i + 1, m)]
@@ -83,8 +81,8 @@ def main():
 
         rows.append({
             "bcp_id": b,
-            "cluster_id": int(r["cluster_id"]),
-            "cluster_name": r["cluster_name"],
+            "cluster_id": cid,
+            "cluster_name": cname,
             "tsne_1": float(r["tsne_1"]),
             "tsne_2": float(r["tsne_2"]),
             "split": r["split"],

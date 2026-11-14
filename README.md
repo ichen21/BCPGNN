@@ -85,7 +85,7 @@ To run Optuna hyperparameter optimization (40 trials per architectural cell) and
 python model_BCP_GNN_hpo_training.py graph_data training_runs
 ```
 
-Pre-trained weights (`*_best.pt`), test-set parity predictions (`*_parity.npz`), and hyperparameter summaries (`*_summary.json`) for all 9 benchmark configurations (Table 1 in the manuscript) are provided in `training_runs/`:
+Pre-trained weights (`*_best.pt`), test-set parity predictions (`*_parity.npz`), and hyperparameter summaries (`*_summary.json`) for all 9 benchmark configurations (Table 2 in the manuscript) are provided in `training_runs/`:
 
 | Model Configuration (`cell_name`) | Graph View | Directed Edges | Junction Init | Readout $\boldsymbol{\alpha}$ | Pool Junctions | Test MSE | Test $R^2$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

@@ -12,6 +12,7 @@ Performs quantitative structural and error analysis corresponding to Section 3.2
 """
 
 import os
+import argparse
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -19,8 +20,13 @@ from scipy import stats
 
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    tsne_dir = os.path.join(base_dir, "tsne_analysis")
-    bcp_dir = os.path.join(base_dir, "graph_data")
+    parser = argparse.ArgumentParser(description="Analyze structural t-SNE clusters and Table 3 RMSE correlations.")
+    parser.add_argument("--tsne_dir", type=str, default=os.path.join(base_dir, "tsne_analysis"))
+    parser.add_argument("--bcp_dir", type=str, default=os.path.join(base_dir, "graph_data"))
+    args = parser.parse_args()
+
+    tsne_dir = args.tsne_dir
+    bcp_dir = args.bcp_dir
 
     csv_path = os.path.join(tsne_dir, "tsne_train_test_plot1_structure_embeddings.csv")
     df = pd.read_csv(csv_path, na_values=["None", "nan", "NaN"])

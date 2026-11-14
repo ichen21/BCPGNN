@@ -174,7 +174,8 @@ def make_objective(cell, train_ds, val_ds):
 #  full run for one cell: search -> retrain best -> test eval + parity dump
 # ==========================================================================
 def run_cell(cell, graph_root, study_root, sampler="tpe"):
-    ra_tag = f"_ra-{cell['readout_alpha_mode']}" if "readout_alpha_mode" in cell else ""
+    ra_mode = cell.get("readout_alpha_mode", "deepsets")
+    ra_tag = "_ra-deepsets" if ra_mode == "deepsets" else ""
     cell_name = (f"{cell['view']}_dir{int(cell['directed'])}"
                  f"_jenc-{cell['junction_encoder']}"
                  f"_rj{int(cell['readout_junctions'])}"
@@ -249,18 +250,17 @@ def run_cell(cell, graph_root, study_root, sampler="tpe"):
 #  ablation cells (all 9 benchmark configurations in Table 2 of the manuscript)
 # ==========================================================================
 DEFAULT_CELLS = [
-    # Deep Sets headline models (junction Deep Sets + readout Deep Sets)
+    # Deep Sets headline & readout bypass variants
     dict(view="bipartite", directed=True,  junction_encoder="deepsets", readout_junctions=True,  readout_alpha_mode="deepsets"),
     dict(view="bipartite", directed=False, junction_encoder="deepsets", readout_junctions=True,  readout_alpha_mode="deepsets"),
-    dict(view="bipartite", directed=True,  junction_encoder="deepsets", readout_junctions=False, readout_alpha_mode="deepsets"),
-    # Block-only view (junctions -> clique edges) with readout Deep Sets
     dict(view="blockonly", directed=True,  junction_encoder="zeros",    readout_junctions=False, readout_alpha_mode="deepsets"),
-    dict(view="blockonly", directed=False, junction_encoder="zeros",    readout_junctions=False, readout_alpha_mode="deepsets"),
-    # Baseline models (legacy 4-D moments + scalar MLP / zero junction init)
+    # Legacy baseline models (4-D moments readout + scalar MLP / zero junction init)
+    dict(view="bipartite", directed=True,  junction_encoder="zeros",    readout_junctions=True,  readout_alpha_mode="moments"),
     dict(view="bipartite", directed=True,  junction_encoder="mlp",      readout_junctions=True,  readout_alpha_mode="moments"),
     dict(view="bipartite", directed=False, junction_encoder="mlp",      readout_junctions=True,  readout_alpha_mode="moments"),
-    dict(view="bipartite", directed=True,  junction_encoder="zeros",    readout_junctions=True,  readout_alpha_mode="moments"),
+    dict(view="blockonly", directed=True,  junction_encoder="zeros",    readout_junctions=False, readout_alpha_mode="moments"),
     dict(view="bipartite", directed=True,  junction_encoder="mlp",      readout_junctions=False, readout_alpha_mode="moments"),
+    dict(view="blockonly", directed=False, junction_encoder="zeros",    readout_junctions=False, readout_alpha_mode="moments"),
 ]
 
 

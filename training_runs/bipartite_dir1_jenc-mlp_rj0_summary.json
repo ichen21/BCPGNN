@@ -3,28 +3,29 @@
     "view": "bipartite",
     "directed": true,
     "junction_encoder": "mlp",
-    "readout_junctions": false
+    "readout_junctions": false,
+    "readout_alpha_mode": "moments"
   },
   "best_params": {
-    "hidden": 192,
+    "hidden": 320,
     "block_enc_hidden": 512,
-    "block_enc_layers": 4,
-    "n_mp_layers": 3,
-    "msg_hidden": 64,
-    "msg_layers": 1,
+    "block_enc_layers": 3,
+    "n_mp_layers": 5,
+    "msg_hidden": 256,
+    "msg_layers": 2,
     "update_layers": 1,
     "readout_hidden": 64,
-    "readout_layers": 1,
-    "act": "relu",
-    "dropout": 0.29846521107868973,
+    "readout_layers": 2,
+    "act": "gelu",
+    "dropout": 0.142,
     "lr": 0.0001,
-    "weight_decay": 9.323592086399088e-06,
+    "weight_decay": 6.2317e-05,
     "batch_size": 256,
-    "loss": "huber1"
+    "loss": "huber05"
   },
-  "best_val_mse": 6.448920249938965,
-  "train_R2": 0.9783391058444977,
-  "train_MSE": 0.8514283299446106,
-  "test_R2": 0.6969571709632874,
-  "test_MSE": 9.55833625793457
+  "best_val_mse": 3.70412,
+  "train_R2": 0.9946781164035201,
+  "train_MSE": 0.42743751406669617,
+  "test_R2": 0.9591180644929409,
+  "test_MSE": 3.0170488357543945
 }

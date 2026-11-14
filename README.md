@@ -1,6 +1,6 @@
 # Hierarchial Graph Neural Networks for Variable-Architecture Block Copolymers (`BCPGNN`)
 
-This repository contains the official dataset, PyTorch Geometric model implementation, hyperparameter optimization (HPO) and training suite, latent manifold probing scripts, and axiomatic feature attribution pipeline for predicting single-chain excess free energies ($\Delta F$) across arbitrary nonlinear and multi-component block copolymers (BCPs).
+This repository contains the official dataset, PyTorch Geometric model implementation, hyperparameter optimization (HPO) and training suite, and latent manifold probing scripts for predicting single-chain excess free energies ($\Delta F$) across arbitrary nonlinear and multi-component block copolymers (BCPs).
 
 The workflow bridges dissipative particle dynamics (DPD) simulations and fast Multistate Bennett Acceptance Ratio (`FastMBAR`) free energy calculations with a topology-aware **Bipartite Block--Junction Graph Neural Network (`BCPGNN`)** augmented by permutation-invariant **Deep Sets** chemical interaction encoders.
 
@@ -18,13 +18,11 @@ The workflow bridges dissipative particle dynamics (DPD) simulations and fast Mu
 ├── compute_structural_tsne.py         # Computes 63-D structural & 78-D trajectory t-SNE embeddings (Train + Test)
 ├── analyze_tsne_clusters.py           # Categorizes t-SNE structural regimes (Clusters 1-3) & Table 3 RMSE correlations
 ├── probe_latent_space.py              # Extracts internal latent spaces (g_pool, z_alpha, g_joint) & t-SNE manifolds
-├── compute_feature_attribution.py     # 30-step Integrated Gradients feature attribution & statistical verification
 ├── graph_data/                        # Complete pre-computed graph dataset for all 300 BCP architectures (bcp0..bcp299)
 │   ├── split.json                     # Fixed 70% train (210) / 10% val (30) / 20% test (60) architecture-level split
 │   └── bcp<id>/                       # Per-polymer HDF5 features, targets, NPZ topologies, and CSV parameters
 ├── training_runs/                     # Trained model weights (*_best.pt), parity predictions (*_parity.npz), and Optuna logs
 ├── tsne_analysis/                     # Structural and learned latent t-SNE embeddings (.csv, .npz)
-├── attribution_analysis/              # Population-wide (60 test chains) & targeted case-study Integrated Gradients data
 └── figures/                           # Manuscript figures
 ```
 
@@ -87,19 +85,19 @@ To run Optuna hyperparameter optimization (40 trials per architectural cell) and
 python model_BCP_GNN_hpo_training.py graph_data training_runs
 ```
 
-Pre-trained weights (`*_best.pt`), test-set parity predictions (`*_parity.npz`), and hyperparameter summaries (`*_summary.json`) for all 9 benchmark configurations (Table 2 in the manuscript) are provided in `training_runs/`:
+Pre-trained weights (`*_best.pt`), test-set parity predictions (`*_parity.npz`), and hyperparameter summaries (`*_summary.json`) for all 9 benchmark configurations (Table 1 in the manuscript) are provided in `training_runs/`:
 
-| Model Configuration (`cell_name`) | Graph View | Directed Edges | Junction Init | Readout $\boldsymbol{\alpha}$ | Pool Junctions | Test $R^2$ | Test MSE |
+| Model Configuration (`cell_name`) | Graph View | Directed Edges | Junction Init | Readout $\boldsymbol{\alpha}$ | Pool Junctions | Test MSE | Test $R^2$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `bipartite_dir1_jenc-deepsets_rj1_ra-deepsets` *(SOTA)* | Bipartite | Yes | Deep Sets | Deep Sets | Yes | **0.9854** | **2.226** |
-| `bipartite_dir0_jenc-deepsets_rj1_ra-deepsets` | Bipartite | No | Deep Sets | Deep Sets | Yes | 0.9852 | 2.256 |
-| `bipartite_dir1_jenc-deepsets_rj0_ra-deepsets` | Bipartite | Yes | Deep Sets | Deep Sets | No | 0.9846 | 2.345 |
-| `blockonly_dir1_jenc-zeros_rj0_ra-deepsets` | Block-Only | Yes | N/A | Deep Sets | N/A | 0.9830 | 2.587 |
-| `blockonly_dir0_jenc-zeros_rj0_ra-deepsets` | Block-Only | No | N/A | Deep Sets | N/A | 0.9825 | 2.662 |
-| `bipartite_dir1_jenc-mlp_rj1_ra-moments` | Bipartite | Yes | Scalar MLP | 4-D Moments | Yes | 0.9718 | 4.294 |
-| `bipartite_dir1_jenc-zeros_rj1_ra-moments` | Bipartite | Yes | Zeros | 4-D Moments | Yes | 0.9679 | 4.892 |
-| `bipartite_dir1_jenc-mlp_rj0_ra-moments` | Bipartite | Yes | Scalar MLP | 4-D Moments | No | 0.9677 | 4.918 |
-| `bipartite_dir0_jenc-mlp_rj1_ra-moments` | Bipartite | No | Scalar MLP | 4-D Moments | Yes | 0.9669 | 5.041 |
+| `bipartite_dir1_jenc-deepsets_rj1_ra-deepsets` *(SOTA)* | Bipartite | Yes | Deep Sets | Deep Sets | Yes | **2.0427** | **0.9723** |
+| `bipartite_dir1_jenc-mlp_rj1` | Bipartite | Yes | Mean MLP | None | Yes | 2.4406 | 0.9669 |
+| `blockonly_dir1_jenc-zeros_rj0` | Block-Only | Yes | N/A | None | N/A | 2.8014 | 0.9620 |
+| `bipartite_dir1_jenc-mlp_rj0` | Bipartite | Yes | Mean MLP | None | No | 3.0170 | 0.9591 |
+| `bipartite_dir0_jenc-deepsets_rj1_ra-deepsets` | Bipartite | No | Deep Sets | Deep Sets | Yes | 3.2893 | 0.9554 |
+| `bipartite_dir1_jenc-zeros_rj1` | Bipartite | Yes | Zeros | None | Yes | 3.4237 | 0.9536 |
+| `blockonly_dir1_jenc-zeros_rj0_ra-deepsets` | Block-Only | Yes | N/A | Deep Sets | N/A | 3.4401 | 0.9534 |
+| `bipartite_dir0_jenc-mlp_rj1` | Bipartite | No | Mean MLP | None | Yes | 4.3731 | 0.9407 |
+| `blockonly_dir0_jenc-zeros_rj0` | Block-Only | No | N/A | None | N/A | 5.1373 | 0.9304 |
 
 ---
 
@@ -116,20 +114,6 @@ python analyze_tsne_clusters.py
 # 3. Probe internal learned latent spaces (g_pool, z_alpha, g_joint) from the trained SOTA model
 python probe_latent_space.py
 ```
-
----
-
-### 5. Axiomatic Feature Attribution via Integrated Gradients (`attribution_analysis/`)
-To decompose the SOTA model's free energy predictions into per-bead conformational ($f_{\text{bead}}$), per-junction topological ($f_{\text{junc}}$), and global chemical pair ($f_{\text{chem}}$) contributions using 30-step Integrated Gradients:
-
-```bash
-# Run both targeted outlier/control audits and population-wide (60 test chains) attribution
-python compute_feature_attribution.py --eval_mode both --n_steps_ig 30
-```
-
-Pre-computed attribution datasets are located in `attribution_analysis/`:
-- `population_macro_attribution.csv`: Macro-attribution fractions ($f_{\text{bead}}, f_{\text{junc}}, f_{\text{chem}}$) and completeness axiom verification across all 60 test polymers.
-- `targeted_attribution_audit.json`: Bead-resolved spatial attribution profiles for the outlier vs. matched-control polymer pairs (`bcp280` vs. `bcp261`, `bcp250` vs. `bcp255`, and `bcp295` vs. `bcp257`).
 
 ---
 

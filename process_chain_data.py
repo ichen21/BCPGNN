@@ -220,16 +220,21 @@ def _stack(paths):
 
 
 def _per_chain_dG(comp):
-    """comp = [U_i(x_i), U_{i+1}(x_i), U_{i+1}(x_{i+1}), U_i(x_{i+1})]."""
+    """comp = [U_i(x_i), U_{i+1}(x_i), U_{i+1}(x_{i+1}), U_i(x_{i+1})].
+
+    Returns signed stepwise free energy difference F_{i+1} - F_i per chain
+    (negative for attractive transitions where U_{i+1} < U_i, positive for
+    repulsive transitions).
+    """
     n_chains = comp[0].shape[0]
     dG = np.empty(n_chains)
     n0, n1 = comp[0].shape[1], comp[2].shape[1]
     for c in range(n_chains):
-        A = np.hstack((np.vstack((comp[0][c], comp[1][c])),    # state-0 row
-                       np.vstack((comp[3][c], comp[2][c]))))   # state-1 row
+        A = np.hstack((np.vstack((comp[0][c], comp[1][c])),    # state-0 row (step i)
+                       np.vstack((comp[3][c], comp[2][c]))))   # state-1 row (step i+1)
         fm = FastMBAR(energy=A, num_conf=np.array([n0, n1]),
                       cuda=False, bootstrap=False, verbose=False)
-        dG[c] = max(fm.F - min(fm.F))
+        dG[c] = float(fm.F[1] - fm.F[0])
     return dG
 
 
@@ -301,15 +306,15 @@ def cleanup_swap_files(step_dirs):
     return removed
 
 
-def process_bcp(bcp_dir, nproc=1):
+def process_bcp(bcp_dir, nproc=1, force=False):
     base = os.path.basename(bcp_dir)
     print(f"\n=== {bcp_dir} ===")
 
-    # ---- skip if free-energy results already exist ----
+    # ---- skip if free-energy results already exist (unless --force) ----
     done = [os.path.join(bcp_dir, "stepwise_dF.csv"),
             os.path.join(bcp_dir, "cumulative_dF.csv")]
-    if all(os.path.isfile(f) for f in done):
-        print("  (skipping: free-energy results already present)")
+    if not force and all(os.path.isfile(f) for f in done):
+        print("  (skipping: free-energy results already present; pass --force to recompute)")
         return
 
     A_mat = np.loadtxt(os.path.join(bcp_dir, "bcp_interaction_matrix.csv"),
@@ -334,16 +339,22 @@ def process_bcp(bcp_dir, nproc=1):
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("usage: python process_chain_data.py <root_dir> [nproc]")
+    args = sys.argv[1:]
+    force = False
+    if "--force" in args:
+        force = True
+        args = [a for a in args if a != "--force"]
+
+    if len(args) < 1:
+        print("usage: python process_chain_data.py <root_dir> [nproc] [--force]")
         sys.exit(1)
-    root  = sys.argv[1]
-    nproc = int(sys.argv[2]) if len(sys.argv) > 2 else os.cpu_count()
+    root  = args[0]
+    nproc = int(args[1]) if len(args) > 1 else os.cpu_count()
 
     for bcp_dir in sorted(glob.glob(os.path.join(root, "bcp*"))):
         if os.path.isdir(bcp_dir) and \
            os.path.isfile(os.path.join(bcp_dir, "bcp_interaction_matrix.csv")):
-            process_bcp(bcp_dir, nproc=nproc)
+            process_bcp(bcp_dir, nproc=nproc, force=force)
 
 
 if __name__ == "__main__":

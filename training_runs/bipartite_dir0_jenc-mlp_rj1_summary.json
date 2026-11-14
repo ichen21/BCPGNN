@@ -3,28 +3,29 @@
     "view": "bipartite",
     "directed": false,
     "junction_encoder": "mlp",
-    "readout_junctions": true
+    "readout_junctions": true,
+    "readout_alpha_mode": "moments"
   },
   "best_params": {
-    "hidden": 192,
+    "hidden": 128,
     "block_enc_hidden": 512,
     "block_enc_layers": 3,
-    "n_mp_layers": 5,
-    "msg_hidden": 128,
-    "msg_layers": 2,
+    "n_mp_layers": 2,
+    "msg_hidden": 64,
+    "msg_layers": 3,
     "update_layers": 1,
     "readout_hidden": 128,
-    "readout_layers": 3,
+    "readout_layers": 2,
     "act": "leaky",
-    "dropout": 0.11883884821535957,
-    "lr": 0.001,
-    "weight_decay": 9.721215512086296e-08,
+    "dropout": 0.1672,
+    "lr": 0.0001,
+    "weight_decay": 5.5567e-05,
     "batch_size": 512,
-    "loss": "mae"
+    "loss": "huber1"
   },
-  "best_val_mse": 3.5114645957946777,
-  "train_R2": 0.9651980996131897,
-  "train_MSE": 1.3679640293121338,
-  "test_R2": 0.7574949562549591,
-  "test_MSE": 7.648900985717773
+  "best_val_mse": 3.19815,
+  "train_R2": 0.9963908249046654,
+  "train_MSE": 0.2898779809474945,
+  "test_R2": 0.9407433569431305,
+  "test_MSE": 4.373085021972656
 }
